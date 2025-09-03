@@ -1,0 +1,28 @@
+{
+  "name": "monitoring-dashboard",
+  "version": "1.0.0",
+  "description": "Comprehensive System Monitoring Dashboard with React",
+  "main": "index.js",
+  "scripts": {
+    "start": "live-server --port=3000",
+    "dev": "live-server --port=3000 --watch=.",
+    "build": "echo 'Static build - files ready for deployment'"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "date-fns": "^2.30.0"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "keywords": [
+    "monitoring",
+    "dashboard",
+    "system",
+    "performance",
+    "anomaly",
+    "prediction"
+  ],
+  "author": "System Administrator",
+  "license": "MIT"
+}

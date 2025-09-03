@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Monitoring Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.30.0/index.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>System Monitoring Dashboard</h1>
+                <div class="status-indicator">
+                    <span class="status status--success">●</span>
+                    <span class="status-text">All Systems Operational</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="time-filters">
+                    <label for="timeRange">Time Range:</label>
+                    <select id="timeRange" class="time-range-selector">
+                        <option value="5m">5 Minutes</option>
+                        <option value="1h" selected>1 Hour</option>
+                        <option value="6h">6 Hours</option>
+                        <option value="24h">24 Hours</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                    <button id="refreshBtn" class="refresh-btn">🔄 Refresh</button>
+                </div>
+                <div class="timestamp" id="currentTime"></div>
+            </div>
+        </header>
+
+        <div id="customDatePicker" class="custom-date-picker hidden">
+            <div class="date-picker-content">
+                <label>From: <input type="datetime-local" id="startDate"></label>
+                <label>To: <input type="datetime-local" id="endDate"></label>
+                <button id="applyCustomRange">Apply</button>
+                <button id="cancelCustomRange">Cancel</button>
+            </div>
+        </div>
+
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="application">📱 Application Monitoring</button>
+            <button class="tab-btn" data-tab="system">⚡ System Performance</button>
+            <button class="tab-btn" data-tab="monitoring">📊 General Monitoring</button>
+            <button class="tab-btn" data-tab="anomaly">🤖 Anomaly Detection</button>
+            <button class="tab-btn" data-tab="prediction">🔮 Failure Prediction</button>
+        </nav>
+
+        <!-- Application Monitoring Tab -->
+        <div id="application" class="tab-content active">
+            <div class="metrics-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Response Time</h3>
+                        <span class="metric-value" id="avgResponseTime">142ms</span>
+                    </div>
+                    <div class="trend-indicator up">↗ +5.2%</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Active Users</h3>
+                        <span class="metric-value" id="activeUsers">1,847</span>
+                    </div>
+                    <div class="trend-indicator down">↘ -2.1%</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Error Rate</h3>
+                        <span class="metric-value" id="errorRate">2.3%</span>
+                    </div>
+                    <div class="trend-indicator down">↘ -0.5%</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Uptime</h3>
+                        <span class="metric-value" id="uptime">99.97%</span>
+                    </div>
+                    <div class="trend-indicator stable">→ 0.0%</div>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card large">
+                    <h3>Response Time Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="responseTimeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Request Rate by Endpoint</h3>
+                    <div class="chart-container">
+                        <canvas id="requestRateChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>API Health Status</h3>
+                    <div class="api-status-grid" id="apiStatusGrid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Recent Errors</h3>
+                    <div class="error-log" id="errorLog">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Performance Tab -->
+        <div id="system" class="tab-content">
+            <div class="metrics-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>CPU Usage</h3>
+                        <span class="metric-value" id="cpuUsage">47%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 47%"></div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Memory Usage</h3>
+                        <span class="metric-value" id="memoryUsage">67.5%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 67.5%"></div>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Disk I/O</h3>
+                        <span class="metric-value" id="diskIO">125MB/s</span>
+                    </div>
+                    <div class="trend-indicator up">↗ +12%</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Network</h3>
+                        <span class="metric-value" id="networkThroughput">234MB/s</span>
+                    </div>
+                    <div class="trend-indicator up">↗ +8%</div>
+                </div>
+            </div>
+
+            <!-- Infrastructure Health Section -->
+            <div class="infrastructure-health">
+                <h3>Infrastructure Health</h3>
+                <div class="health-grid">
+                    <div class="health-section">
+                        <h4>Servers</h4>
+                        <div class="health-items" id="serverHealth">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="health-section">
+                        <h4>Containers</h4>
+                        <div class="health-items" id="containerHealth">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="health-section">
+                        <h4>Pods</h4>
+                        <div class="health-items" id="podHealth">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>CPU Usage Over Time</h3>
+                    <div class="chart-container">
+                        <canvas id="cpuChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Memory Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="memoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Network Traffic</h3>
+                    <div class="chart-container">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Load Average</h3>
+                    <div class="load-average-display" id="loadAverageDisplay">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- General Monitoring Tab -->
+        <div id="monitoring" class="tab-content">
+            <div class="monitoring-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Services</h3>
+                        <span class="metric-value">4/4 Healthy</span>
+                    </div>
+                    <div class="status-indicator success">●</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Active Alerts</h3>
+                        <span class="metric-value" id="activeAlerts">3</span>
+                    </div>
+                    <div class="status-indicator warning">●</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Events Today</h3>
+                        <span class="metric-value">127</span>
+                    </div>
+                    <div class="trend-indicator up">↗ +23</div>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card large">
+                    <h3>Service Health Status</h3>
+                    <div class="service-status-grid" id="serviceStatusGrid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Recent Alerts</h3>
+                    <div class="alerts-list" id="alertsList">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>System Events Timeline</h3>
+                    <div class="events-timeline" id="eventsTimeline">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anomaly Detection Tab -->
+        <div id="anomaly" class="tab-content">
+            <div class="metrics-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Model Accuracy</h3>
+                        <span class="metric-value" id="modelAccuracy">94.7%</span>
+                    </div>
+                    <div class="trend-indicator up">↗ +1.2%</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Anomalies Detected</h3>
+                        <span class="metric-value" id="anomaliesDetected">3</span>
+                    </div>
+                    <div class="status-indicator warning">●</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Risk Score</h3>
+                        <span class="metric-value" id="riskScore">Medium</span>
+                    </div>
+                    <div class="trend-indicator stable">→</div>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card large">
+                    <h3>Anomaly Detection Timeline</h3>
+                    <div class="chart-container">
+                        <canvas id="anomalyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Recent Anomalies</h3>
+                    <div class="anomaly-list" id="anomalyList">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Threshold Configuration</h3>
+                    <div class="threshold-config" id="thresholdConfig">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Pattern Analysis</h3>
+                    <div class="pattern-analysis" id="patternAnalysis">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Failure Prediction Tab -->
+        <div id="prediction" class="tab-content">
+            <div class="metrics-overview">
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Overall Risk</h3>
+                        <span class="metric-value risk-low" id="overallRisk">Low</span>
+                    </div>
+                    <div class="risk-score">Score: 23.5/100</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Predictions</h3>
+                        <span class="metric-value" id="activePredictions">5</span>
+                    </div>
+                    <div class="status-indicator warning">●</div>
+                </div>
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3>Next Maintenance</h3>
+                        <span class="metric-value">5 days</span>
+                    </div>
+                    <div class="trend-indicator stable">📅</div>
+                </div>
+            </div>
+
+            <div class="prediction-alerts">
+                <h3>🚨 Immediate Predictions</h3>
+                <div class="prediction-list" id="immediatepredictions">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card large">
+                    <h3>Failure Probability by Component</h3>
+                    <div class="chart-container">
+                        <canvas id="failureProbabilityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Predicted Timeline</h3>
+                    <div class="timeline-predictions" id="timelinePredictions">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Historical Patterns</h3>
+                    <div class="historical-patterns" id="historicalPatterns">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Maintenance Schedule</h3>
+                    <div class="maintenance-schedule" id="maintenanceSchedule">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
